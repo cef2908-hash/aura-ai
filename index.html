@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="AURA AI"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>AURA AI — Mobile Trading Workspace</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--panel2:#0d1524;--line:#24324a;--muted:#8ea0bb;--text:#edf3ff;--blue:#60a5fa;--green:#32d296;--red:#ff687d;--amber:#f5bd55}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1b3152 0,transparent 48%),var(--bg);color:var(--text);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:22px 18px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.brand{font-weight:900;letter-spacing:2px;font-size:19px}.brand span{color:var(--blue)}.sub{color:var(--muted);font-size:11px;margin-top:4px}
+.pill{border:1px solid #31517b;color:#9ccaff;border-radius:20px;padding:6px 9px;font-size:10px}
+main{max-width:760px;margin:auto;padding:14px 14px 36px}.notice{background:#2b2112;border:1px solid #66502a;color:#f7d99d;padding:11px 12px;border-radius:12px;font-size:12px;line-height:1.5;margin-bottom:13px}
+.card{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 8px 25px #0003}
+h2{font-size:14px;margin:0 0 13px;letter-spacing:.3px}.muted{color:var(--muted)}.small{font-size:11px;color:var(--muted);line-height:1.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;color:var(--muted);font-size:11px;margin:0 0 6px}
+input,select{width:100%;background:#080f1d;border:1px solid #2b3b55;color:var(--text);border-radius:10px;padding:11px;font-size:14px;outline:none}
+input:focus,select:focus{border-color:var(--blue)}button{border:0;border-radius:11px;padding:12px 14px;font-weight:750;background:var(--blue);color:#07111f;font-size:13px}
+button.secondary{background:#1a2940;color:#d9e8ff;border:1px solid #344761}button.danger{background:#3a1c29;color:#ffb4c0;border:1px solid #693244}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.mode{display:flex;background:#080f1d;border:1px solid var(--line);padding:4px;border-radius:12px;gap:4px}
+.mode button{background:transparent;color:var(--muted);flex:1;padding:10px 5px}.mode button.active{background:#24466d;color:#fff}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#0a1322;border:1px solid #263750;padding:11px;border-radius:12px}.stat b{display:block;font-size:17px;margin-top:5px}.stat span{font-size:10px;color:var(--muted)}
+.zone{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px;background:#0a1322}.zonehead{display:flex;justify-content:space-between;align-items:center}.tag{font-size:10px;padding:5px 8px;border-radius:20px}.buy{background:#123c34;color:#6de5b5}.sell{background:#451f2a;color:#ff9dad}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}.toggle{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #202e43}.toggle:last-child{border:0}.toggle input{width:18px;height:18px;accent-color:var(--blue)}
+footer{text-align:center;color:#6f819d;font-size:10px;padding:10px 0 20px}
+#result{font-size:13px;line-height:1.6;color:#c9d8ed;margin-top:10px}
+@media(max-width:380px){.grid{grid-template-columns:1fr 1fr}.stat b{font-size:14px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">AURA <span>AI</span></div><div class="sub">MOBILE TRADING WORKSPACE</div></div><div class="pill">SIGNALS ONLY · NO AUTO-TRADE</div></header>
+<main>
+<div class="notice"><b>Mode awal: semi-manual.</b> Aplikasi ini belum terhubung ke harga live Exness Standard Cent dan tidak membuat sinyal palsu. Masukkan harga/level dari MT5 untuk menyusun rencana. API Exness saat ini tidak mendukung akun MetaTrader Standard. </div>
+
+<section class="card">
+<h2>01 · MARKET SETUP</h2>
+<div class="grid">
+<div class="field"><label>Instrumen</label><input id="symbol" value="EURUSDc"></div>
+<div class="field"><label>Timeframe</label><select id="tf"><option>M3</option><option selected>M5</option><option>M15</option><option>H1</option></select></div>
+<div class="field"><label>Mode analisis</label><select id="style"><option>Scalping</option><option>Swing</option></select></div>
+<div class="field"><label>Harga sekarang (dari MT5)</label><input id="price" type="number" step="any" placeholder="Contoh: 1.08500"></div>
+</div>
+<div class="small" style="margin-top:9px">Gunakan simbol dengan akhiran broker yang benar, misalnya EURUSDc pada akun Cent.</div>
+</section>
+
+<section class="card">
+<h2>02 · ZONA ENTRY</h2>
+<div class="mode"><button id="buyTab" class="active" onclick="setSide('BUY')">BUY ZONE</button><button id="sellTab" onclick="setSide('SELL')">SELL ZONE</button></div>
+<div class="grid" style="margin-top:12px">
+<div class="field"><label>Batas bawah zona</label><input id="low" type="number" step="any" placeholder="Harga bawah"></div>
+<div class="field"><label>Batas atas zona</label><input id="high" type="number" step="any" placeholder="Harga atas"></div>
+<div class="field"><label>Stop Loss</label><input id="sl" type="number" step="any" placeholder="Harga SL"></div>
+<div class="field"><label>Take Profit 1</label><input id="tp1" type="number" step="any" placeholder="Harga TP1"></div>
+<div class="field"><label>Take Profit 2</label><input id="tp2" type="number" step="any" placeholder="Harga TP2"></div>
+<div class="field"><label>Take Profit 3</label><input id="tp3" type="number" step="any" placeholder="Harga TP3"></div>
+</div>
+<div class="field" style="margin-top:10px"><label>Alasan / konfirmasi entry</label><input id="reason" placeholder="Contoh: sweep liquidity + bullish CHoCH + retest OB"></div>
+<div class="field" style="margin-top:10px"><label>Risiko zona</label><select id="risk"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+<div class="actions"><button onclick="saveZone()">SIMPAN ZONA</button><button class="secondary" onclick="clearZone()">RESET</button></div>
+<div id="zones"></div>
+</section>
+
+<section class="card">
+<h2>03 · MONEY MANAGEMENT</h2>
+<div class="grid">
+<div class="field"><label>Equity (USD, bukan USC)</label><input id="equity" type="number" value="100" min="0"></div>
+<div class="field"><label>Risiko per posisi (%)</label><input id="riskPct" type="number" value="1" min=".1" max="5" step=".1"></div>
+<div class="field"><label>Jarak SL (pips)</label><input id="slPips" type="number" value="20" min=".1" step=".1"></div>
+<div class="field"><label>Nilai pip per 1 lot standar (USD)</label><input id="pipValue" type="number" value="10" step=".01"></div>
+</div>
+<div class="actions"><button onclick="calcRisk()">HITUNG RISIKO & LOT</button></div>
+<div id="result">Masukkan equity dalam USD. Jika saldo MT5 tampil USC, bagi 100 terlebih dahulu. Perhitungan pip default hanya perkiraan untuk pair mayor dengan USD sebagai quote currency.</div>
+<hr>
+<div class="small"><b>Penting untuk Standard Cent:</b> 1 cent lot setara 0,01 standard lot menurut dokumentasi Exness. Hasil kalkulator ditampilkan sebagai estimasi standard lot dan ekuivalen cent lot; cek spesifikasi simbol dan minimum volume di MT5 sebelum digunakan.</div>
+</section>
+
+<section class="card">
+<h2>04 · FILTER ANALISIS (ON / OFF)</h2>
+<div class="toggle"><span>Market Structure · BOS / CHoCH</span><input type="checkbox" checked></div>
+<div class="toggle"><span>Order Block</span><input type="checkbox" checked></div>
+<div class="toggle"><span>Fair Value Gap</span><input type="checkbox" checked></div>
+<div class="toggle"><span>Liquidity Sweep</span><input type="checkbox" checked></div>
+<div class="toggle"><span>Supply & Demand</span><input type="checkbox" checked></div>
+<div class="toggle"><span>Support & Resistance</span><input type="checkbox"></div>
+<div class="toggle"><span>Fibonacci</span><input type="checkbox"></div>
+<div class="toggle"><span>EMA / RSI</span><input type="checkbox"></div>
+<p class="small">Tombol ini menyimpan preferensi tampilan pada sesi halaman ini. Filter belum menjalankan pemindaian otomatis terhadap chart.</p>
+</section>
+<footer>AURA AI · BUILD 0.1 · ANALYSIS PLANNER<br>Selalu uji di akun demo. Tidak ada jaminan profit atau win rate.</footer>
+</main>
+<script>
+let side='BUY', zones=[];
+function setSide(s){side=s;document.getElementById('buyTab').classList.toggle('active',s==='BUY');document.getElementById('sellTab').classList.toggle('active',s==='SELL')}
+function val(id){return document.getElementById(id).value}
+function saveZone(){
+ const low=Number(val('low')),high=Number(val('high')),sl=Number(val('sl'));
+ if(!val('low')||!val('high')||!val('sl')||low>=high){alert('Isi batas zona dan SL dengan benar.');return}
+ zones.unshift({side,low,high,sl,tp1:val('tp1'),tp2:val('tp2'),tp3:val('tp3'),reason:val('reason')||'Belum ditambahkan',risk:val('risk'),symbol:val('symbol'),tf:val('tf')});
+ renderZones();
+}
+function renderZones(){
+ document.getElementById('zones').innerHTML=zones.map((z,i)=>`<div class="zone"><div class="zonehead"><b>${z.symbol} · ${z.tf}</b><span class="tag ${z.side==='BUY'?'buy':'sell'}">${z.side} · ${z.risk.toUpperCase()} RISK</span></div><p>Zona: <b>${z.low} – ${z.high}</b> · SL: ${z.sl}</p><p>TP1: ${z.tp1||'—'} · TP2: ${z.tp2||'—'} · TP3: ${z.tp3||'—'}</p><div class="small">Alasan: ${z.reason}</div><div class="actions"><button class="danger" onclick="zones.splice(${i},1);renderZones()">HAPUS ZONA</button></div></div>`).join('');
+}
+function clearZone(){['low','high','sl','tp1','tp2','tp3','reason'].forEach(x=>document.getElementById(x).value='')}
+function calcRisk(){
+ const eq=Number(val('equity')),pct=Number(val('riskPct')),pips=Number(val('slPips')),pv=Number(val('pipValue'));
+ if(!(eq>0&&pct>0&&pct<=5&&pips>0&&pv>0)){document.getElementById('result').textContent='Periksa kembali angka yang dimasukkan.';return}
+ const cash=eq*pct/100, lots=cash/(pips*pv);
+ document.getElementById('result').innerHTML=`Dana risiko maksimum: <b>$${cash.toFixed(2)}</b><br>Estimasi volume: <b>${lots.toFixed(4)} standard lot</b><br>Estimasi ekuivalen cent lot: <b>${(lots*100).toFixed(2)} cent lot</b><br><span class="small">Ini estimasi untuk pair dengan pip value yang sesuai input. Spread, komisi, konversi mata uang, contract size, dan aturan volume broker dapat mengubah hasil. Jangan gunakan sebelum memeriksa kalkulasi MT5.</span>`;
+}
+if ('serviceWorker' in navigator) { window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{})); }
+</script>
+</body></html>
